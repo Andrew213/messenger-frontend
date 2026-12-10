@@ -1,0 +1,122 @@
+/* Source: Messenger App V2 / Symbols. See docs/ui-kit.md for node references. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme static {
+  --color-*: initial;
+  --color-blue: #2298ff;
+  --color-white: #ffffff;
+  --color-dark: #090710;
+  --color-gray: #505c69;
+  --color-line: #d7d7dc;
+  --color-light-gray: #f3f3f3;
+  --color-mint: #1bc88b;
+  --color-red: #ff375f;
+  --color-purple: #9169fa;
+
+  --font-sans: 'DM Sans Variable', 'Segoe UI', sans-serif;
+
+  --text-heading-1: 2.5rem;
+  --text-heading-1--line-height: 3.5rem;
+  --text-heading-1--letter-spacing: -0.078125rem;
+  --text-heading-3: 1.5rem;
+  --text-heading-3--line-height: 2.5rem;
+  --text-heading-3--letter-spacing: -0.046875rem;
+  --text-heading-4: 1.25rem;
+  --text-heading-4--line-height: 2rem;
+  --text-heading-4--letter-spacing: -0.0375rem;
+  --text-subtitle-1: 0.75rem;
+  --text-subtitle-1--line-height: 1rem;
+  --text-subtitle-1--letter-spacing: -0.025rem;
+  --text-subtitle-2: 0.875rem;
+  --text-subtitle-2--line-height: 1.5rem;
+  --text-subtitle-2--letter-spacing: -0.03125rem;
+  --text-subtitle-3: 1rem;
+  --text-subtitle-3--line-height: 1.5rem;
+  --text-subtitle-3--letter-spacing: -0.03125rem;
+  --text-body-2: 1rem;
+  --text-body-2--line-height: 1.5rem;
+  --text-body-2--letter-spacing: -0.03125rem;
+  --text-description-2: 0.625rem;
+  --text-description-2--line-height: 1rem;
+  --text-description-2--letter-spacing: -0.025rem;
+
+  --radius-field: 0.25rem;
+  --radius-card: 0.5rem;
+}
+
+/* Semantic aliases are an application mapping of the original palette. */
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --canvas: var(--color-white);
+  --surface: var(--color-light-gray);
+  --content: var(--color-dark);
+  --content-secondary: var(--color-gray);
+  --divider: var(--color-line);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --canvas: var(--color-dark);
+  --surface: rgb(80 92 105 / 25%);
+  --content: var(--color-white);
+  --content-secondary: rgb(255 255 255 / 50%);
+  --divider: rgb(80 92 105 / 50%);
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-content: var(--content);
+  --color-content-secondary: var(--content-secondary);
+  --color-divider: var(--divider);
+  --color-primary: var(--color-blue);
+  --color-success: var(--color-mint);
+  --color-danger: var(--color-red);
+}
+
+:root {
+  --gradient-blue: linear-gradient(182.72631099390628deg, #00c8fe 0%, #4facfe 100%);
+  --gradient-blue-green: linear-gradient(182.72631099390628deg, #1bc88b 0.89888%, #4facfe 100%);
+}
+
+@utility bg-gradient-blue {
+  background-image: var(--gradient-blue);
+}
+
+@utility bg-gradient-blue-green {
+  background-image: var(--gradient-blue-green);
+}
+
+/* Complete type styles include weight as well as size, leading and tracking. */
+@utility type-h1 {
+  @apply text-heading-1 font-bold;
+}
+
+@utility type-h3 {
+  @apply text-heading-3 font-bold;
+}
+
+@utility type-h4 {
+  @apply text-heading-4 font-bold;
+}
+
+@utility type-subtitle-1 {
+  @apply text-subtitle-1 font-medium;
+}
+
+@utility type-subtitle-2 {
+  @apply text-subtitle-2 font-medium;
+}
+
+@utility type-subtitle-3 {
+  @apply text-subtitle-3 font-medium;
+}
+
+@utility type-body-2 {
+  @apply text-body-2 font-normal;
+}
+
+@utility type-description-2 {
+  @apply text-description-2 font-normal;
+}
