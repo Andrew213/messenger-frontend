@@ -34,6 +34,15 @@ jobs:
               run: |
                 printf '%s\n' "$VM_KNOWN_HOST" > ~/.ssh/known_hosts
                 chmod 600 ~/.ssh/known_hosts
+            - name: Test SSH connection
+              run: |
+                    test -s ~/.ssh/deploy_key || exit 1
+
+                    ssh -i ~/.ssh/deploy_key \
+                    -o IdentitiesOnly=yes \
+                    -o BatchMode=yes \
+                    ${{ secrets.VM_USER }}@${{ secrets.VM_HOST }} \
+                    "whoami"
 
             - name: Deploy dist with rsync
               run: |
