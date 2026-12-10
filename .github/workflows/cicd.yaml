@@ -1,0 +1,47 @@
+name: ci actions
+run-name: CI -> Build -> Deploy
+on:
+    push:
+    pull_request:
+        branches: [main]
+jobs:
+    ci:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v6
+            - uses: actions/setup-node@v4
+              with:
+                    node-version: "24"
+            - name: Install deps
+              run: npm ci
+            - name: Lint
+              run: npm run lint
+            - name: TypeScript check
+              run: npm run typescript
+            - name: Build
+              run: npm run build
+            - name: Setup ssh key
+              env: 
+                SSH_PRIVATE_KEY: ${{secrets.VM_KEY}}
+              run: |
+                mkdir -p ~/.ssh
+                chmod 700 ~/.ssh
+                printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+                chmod 600 ~/.ssh/deploy_key
+            - name: Add server to known_hosts
+              env:
+                VM_KNOWN_HOST: ${{vars.VM_KNOWN_HOST}}
+              run: |
+                printf '%s\n' "$VM_KNOWN_HOST" > ~/.ssh/known_hosts
+                chmod 600 ~/.ssh/known_hosts
+
+            - name: Deploy dist with rsync
+              run: |
+                rsync -avz --delete \
+                -e "ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes" \
+                ./dist/ \
+                ${{secrets.VM_USER}}@${{secrets.VM_HOST}}:/home/projects/messenger/messenger-frontend/
+          
+
+             
+
