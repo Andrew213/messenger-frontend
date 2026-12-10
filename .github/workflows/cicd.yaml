@@ -37,6 +37,8 @@ jobs:
             - name: Test SSH connection
               run: |
                     test -s ~/.ssh/deploy_key || exit 1
+                    echo "GitHub key fingerprint:"
+                    ssh-keygen -lf ~/.ssh/deploy_key
 
                     ssh -i ~/.ssh/deploy_key \
                     -o IdentitiesOnly=yes \
