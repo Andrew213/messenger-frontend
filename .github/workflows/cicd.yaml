@@ -19,6 +19,8 @@ jobs:
             - name: TypeScript check
               run: npm run typescript
             - name: Build
+              env:
+                VITE_API_URL: ${{ vars.VITE_API_URL}}
               run: npm run build
             - name: Setup ssh key
               env: 
