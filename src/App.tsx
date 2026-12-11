@@ -1,24 +1,17 @@
-import { Button } from "@base-ui/react";
-import { SplashScreen } from "./screens/SplashScreen";
-import { useState } from "react";
-import request from "./api/axios";
+import { Route, Routes } from "react-router";
+import AuthLayout from "./layouts/AuthLayout";
+import LoginPage from "./pages/auth/LoginPage";
+import WelcomeScreen from "./pages/auth/WelcomeScreen";
+import { authRouters } from "./routes";
 
 function App() {
-  const [data, setData] = useState();
-
-  const handleClick = async () => {
-    const response = await request({ method: "GET", url: "/test" });
-    console.log({ response });
-    if (response.status === 200) {
-      setData(response.data);
-    }
-  };
   return (
-    <>
-      <Button onClick={handleClick}>CLICK</Button>
-      <p>{data}</p>
-      <SplashScreen />
-    </>
+    <Routes>
+      <Route index element={<WelcomeScreen />} />
+      <Route element={<AuthLayout />}>
+        <Route path={authRouters.login} element={<LoginPage />} />
+      </Route>
+    </Routes>
   );
 }
 

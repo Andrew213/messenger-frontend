@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { gsap, motion, useGSAP } from "../lib/gsap";
 
-export function useSplashRingsAnimation() {
+export function useRingsWaveAnimation() {
   const scope = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -9,11 +9,11 @@ export function useSplashRingsAnimation() {
       const root = scope.current;
       if (!root) return;
 
-      const svg = root.querySelector<SVGSVGElement>("svg");
       const rings = Array.from(
-        root.querySelectorAll<SVGPathElement>("[data-splash-ring]"),
+        root.querySelectorAll<SVGPathElement>("[data-ring-index]"),
       );
-      if (!svg || rings.length === 0) return;
+      const svg = rings[0]?.ownerSVGElement;
+      if (!svg) return;
 
       const { x, y, width, height } = svg.viewBox.baseVal;
       const media = gsap.matchMedia();
@@ -28,9 +28,9 @@ export function useSplashRingsAnimation() {
         rings.forEach((ring, index) => {
           gsap
             .timeline({
-              delay: index * 0.09,
+              delay: index * 0.075,
               repeat: -1,
-              repeatDelay: 0.5,
+              repeatDelay: 0.42,
             })
             .fromTo(
               ring,
@@ -41,14 +41,14 @@ export function useSplashRingsAnimation() {
               {
                 scale: 1,
                 opacity: 1,
-                duration: 0.85,
+                duration: 0.71,
                 ease: "sine.out",
               },
             )
             .to(ring, {
               scale: 1.14,
               opacity: 0,
-              duration: 2.55,
+              duration: 2.12,
               ease: "sine.inOut",
             });
         });

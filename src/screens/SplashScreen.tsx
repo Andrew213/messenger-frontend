@@ -1,9 +1,9 @@
 import logo from "../assets/splash/logo.svg";
 import SplashPattern from "../assets/splash/pattern.svg?react";
-import { useSplashRingsAnimation } from "../hooks/useSplashRingsAnimation";
+import { useRingsWaveAnimation } from "../hooks/useRingsWaveAnimation";
 
 export function SplashScreen() {
-  const scope = useSplashRingsAnimation();
+  const scope = useRingsWaveAnimation();
 
   return (
     <main
