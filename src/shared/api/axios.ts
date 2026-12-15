@@ -15,6 +15,7 @@ export class AppError extends Error {
 
 export const client = axios.create({
   baseURL: API_URL,
+  withCredentials: true,
   headers: {
     Accept: "application/json, text/plain, */*",
   },
@@ -22,12 +23,14 @@ export const client = axios.create({
 
 const request = <T>(options: AxiosRequestConfig): Promise<T> => {
   const onSuccess = (response: AxiosResponse) => {
-    console.log({ response });
+    console.log(`response in axios`, response);
     const { data } = response;
 
     return data;
   };
+
   const onError = (error: unknown) => {
+    console.log(`error in axios: `, error);
     if (axios.isAxiosError(error)) {
       throw new AppError(
         error.response?.data?.error?.message ?? error.message,

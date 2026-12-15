@@ -38,12 +38,18 @@ function Flag({ country }: { country: CountryCode }) {
 
 type CountrySelectProps = {
   value: CountryCode;
+  disabled?: boolean;
   onChange: (country: CountryCode) => void;
 };
 
-export default function CountrySelect({ value, onChange }: CountrySelectProps) {
+export default function CountrySelect({
+  value,
+  onChange,
+  disabled,
+}: CountrySelectProps) {
   return (
     <Combobox.Root
+      disabled={disabled}
       items={countries}
       value={value}
       onValueChange={(country) => {

@@ -8,29 +8,33 @@ import divider from "@/assets/auth/phone-divider.svg";
 import next from "@/assets/auth/phone-next.svg";
 import CountrySelect from "./CountrySelect";
 import FocusLine from "./FocusLine";
+import { usePostCall } from "@/features/auth/api/otp/mutationCall";
+import { AppError } from "@/shared/api/axios";
+import { useNavigate } from "react-router";
+import { authRouters } from "@/routes";
 
 export default function PhoneForm() {
-  const [country, setCountry] = useState<CountryCode>("VN");
+  const [country, setCountry] = useState<CountryCode>("RU");
   const [number, setNumber] = useState("");
-  const [checked, setChecked] = useState(false);
+  const [invalid, setInvalid] = useState(false);
+  const { mutate: postCall, isPending, error, reset } = usePostCall();
+  const navigate = useNavigate();
 
   const code = getCountryCallingCode(country);
-  const phone = checked ? parsePhoneNumber(number, country) : undefined;
-  const invalid = checked && (!phone?.isValid() || phone.country !== country);
   const internationalInput = number.startsWith("+");
 
   function changeCountry(value: CountryCode) {
-    // An unfinished international prefix must not override a manual selection.
     if (internationalInput)
       setNumber(parsePhoneNumber(number)?.nationalNumber ?? "");
     setCountry(value);
-    setChecked(false);
+    setInvalid(false);
+    reset();
   }
 
   function changeNumber(input: string) {
-    setChecked(false);
+    setInvalid(false);
+    if (error) reset();
     const digits = parseIncompletePhoneNumber(input);
-    // Pasting or autofilling a full international number also sets the selector.
     const international = digits.startsWith("+")
       ? parsePhoneNumber(digits)
       : undefined;
@@ -44,13 +48,34 @@ export default function PhoneForm() {
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    setChecked(true);
+    if (isPending) return;
+    const phone = parsePhoneNumber(number, country);
+    if (!phone?.isValid() || phone.country !== country) {
+      setInvalid(true);
+      return;
+    }
+    postCall(phone.number, {
+      onSuccess({ data }) {
+        navigate(`/${authRouters.otp}`, {
+          state: {
+            phoneNumber: phone.number,
+            formattedPhone: phone.formatInternational(),
+            expiresAt: data.expiresAt,
+            resendAvailableAt: data.resendAvailableAt,
+          },
+        });
+      },
+    });
   }
 
   return (
     <>
       <div className="mt-3.5 mb-1.5">
-        <CountrySelect value={country} onChange={changeCountry} />
+        <CountrySelect
+          value={country}
+          onChange={changeCountry}
+          disabled={isPending}
+        />
       </div>
       <form onSubmit={handleSubmit}>
         <label
@@ -84,6 +109,7 @@ export default function PhoneForm() {
               internationalInput ? "phone-status" : "calling-code phone-status"
             }
             required
+            readOnly={isPending}
             placeholder="Your phone number"
             value={number}
             onChange={(event) => changeNumber(event.target.value)}
@@ -95,22 +121,20 @@ export default function PhoneForm() {
           <p
             id="phone-status"
             role="status"
-            className={`text-subtitle-2 ${invalid ? "text-danger" : "text-content-secondary"}`}
+            className={`text-subtitle-2 ${invalid || error ? "text-danger" : "text-content-secondary"}`}
           >
             {invalid
               ? "Enter a valid phone number for the selected country."
-              : phone && (
-                  <>
-                    International format
-                    <span className="type-subtitle-3 block text-content">
-                      {phone.formatInternational()}
-                    </span>
-                  </>
-                )}
+              : error instanceof AppError && error.status === 429
+                ? "Please wait before requesting another call."
+                : error
+                  ? "Couldn’t place the call. Please try again."
+                  : isPending && "Requesting a call…"}
           </p>
-          {number && (!checked || invalid) && (
+          {number && (
             <button
               type="submit"
+              disabled={isPending}
               aria-label="Continue"
               className="relative size-12 shrink-0 rounded-full motion-safe:transition-transform motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-95"
             >
