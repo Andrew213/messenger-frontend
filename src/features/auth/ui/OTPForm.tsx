@@ -1,12 +1,10 @@
 import { OTPField } from "@base-ui/react/otp-field";
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router";
-import { authRouters } from "@/routes";
 import { AppError } from "@/shared/api/axios";
-import { usePostCall } from "../api/otp/mutationCall";
-import { usePostCode } from "../api/otp/mutationCode";
-import type { OTPState } from "../api/otp/postCall.contract";
-import { OTP_LENGTH } from "../api/otp/postCode.contract";
+import { usePostCall } from "../api/otp/postCall/postCall.mutation";
+import type { OTPState } from "../api/otp/postCall/postCall.contract";
+import { usePostCode } from "@/features/auth/api/otp/posCode/postCode.mutation";
+import { OTP_LENGTH } from "@/features/auth/api/otp/posCode/postCode.contract";
 
 function verificationError(error: Error | null) {
   if (!error) return null;
@@ -27,7 +25,6 @@ function verificationError(error: Error | null) {
 }
 
 export default function OTPForm({ call }: { call: OTPState }) {
-  const navigate = useNavigate();
   const firstDigit = useRef<HTMLInputElement>(null);
   const [code, setCode] = useState("");
   const [now, setNow] = useState(Date.now);
@@ -65,19 +62,19 @@ export default function OTPForm({ call }: { call: OTPState }) {
   }
 
   function requestCall() {
-    if (busy || seconds > 0) return;
-    resend.mutate(call.phoneNumber, {
-      onSuccess({ data }) {
-        navigate(`/${authRouters.otp}`, {
-          replace: true,
-          state: {
-            ...call,
-            expiresAt: data.expiresAt,
-            resendAvailableAt: data.resendAvailableAt,
-          },
-        });
-      },
-    });
+    // if (busy || seconds > 0) return;
+    // resend.mutate(call.phoneNumber, {
+    //   onSuccess({ data }) {
+    //     // navigate(`/${authRouters.otp}`, {
+    //     //   replace: true,
+    //     //   state: {
+    //     //     ...call,
+    //     //     expiresAt: data.expiresAt,
+    //     //     resendAvailableAt: data.resendAvailableAt,
+    //     //   },
+    //     // });
+    //   },
+    // });
   }
 
   const error = resend.error

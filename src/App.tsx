@@ -8,7 +8,6 @@ import { SplashScreen } from "@/screens/SplashScreen";
 import { useEffect, useState } from "react";
 import ChatsPage from "@/pages/chats/ChatsPage";
 import { useGetMe } from "@/features/user/api/useGetMe";
-import OTPPage from "@/pages/auth/OTPPage";
 
 function App() {
   const { isPending, data: user } = useGetMe();
@@ -50,7 +49,7 @@ function App() {
             )
           }
         />
-        <Route
+        {/* <Route
           path={authRouters.otp}
           element={
             isAuthenticated ? (
@@ -59,7 +58,7 @@ function App() {
               <OTPPage />
             )
           }
-        />
+        /> */}
       </Route>
       <Route element={<ProtectedRoute />}>
         <Route path={mainRoutes.chats} element={<ChatsPage />} />

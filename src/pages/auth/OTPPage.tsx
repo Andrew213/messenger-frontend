@@ -1,5 +1,5 @@
 import { Navigate, useLocation } from "react-router";
-import { otpStateSchema } from "@/features/auth/api/otp/postCall.contract";
+import { otpStateSchema } from "@/features/auth/api/otp/postCall/postCall.contract";
 import OTPForm from "@/features/auth/ui/OTPForm";
 import { useEntranceAnimation } from "@/hooks/useEntranceAnimation";
 import { authRouters } from "@/routes";

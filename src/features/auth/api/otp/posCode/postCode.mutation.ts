@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { GetMeContract } from "@/features/user/api/getMe.contract";
-import { postCodeRequest } from "./postCode";
+import { postCodeRequest } from "./postCode.request";
 
 export function usePostCode() {
   const queryClient = useQueryClient();

@@ -1,4 +1,7 @@
-import { useState, type SubmitEvent } from "react";
+import { useEffect, useState, type SubmitEvent } from "react";
+import { useLocation, useNavigate } from "react-router";
+import { useCountdown } from "@/hooks/useCountdown";
+import CallInstructions from "./CallInstructions";
 import parsePhoneNumber, {
   getCountryCallingCode,
   parseIncompletePhoneNumber,
@@ -8,16 +11,40 @@ import divider from "@/assets/auth/phone-divider.svg";
 import next from "@/assets/auth/phone-next.svg";
 import CountrySelect from "./CountrySelect";
 import FocusLine from "./FocusLine";
-import { usePostCall } from "@/features/auth/api/otp/mutationCall";
 import { AppError } from "@/shared/api/axios";
-import { useNavigate } from "react-router";
-import { authRouters } from "@/routes";
+import { usePostCallReverse } from "@/features/auth/api/call/postCallReverse/postCallReverse.mutation";
+import { useGetAuthCheck } from "@/features/auth/api/call/getAuthCheck/getAuthCheck.query";
+import { VerificationStatus } from "@/features/auth/VerificationStatus";
+import { queryClient } from "@/shared/api/queryClient";
+import { GetMeContract } from "@/features/user/api/getMe.contract";
+
+const CALL_WINDOW_MS = 5 * 60 * 1000;
 
 export default function PhoneForm() {
   const [country, setCountry] = useState<CountryCode>("RU");
   const [number, setNumber] = useState("");
   const [invalid, setInvalid] = useState(false);
-  const { mutate: postCall, isPending, error, reset } = usePostCall();
+  const { state } = useLocation();
+
+  const reverseCall = state?.reverseCall;
+
+  const seconds = useCountdown(reverseCall?.expiresAt);
+  const isAuthenticationChecking = Boolean(reverseCall) && seconds > 0;
+
+  const { data } = useGetAuthCheck(
+    isAuthenticationChecking,
+    reverseCall?.expiresAt,
+  );
+
+  const isVerified = data?.data.status === VerificationStatus.Verified;
+
+  const {
+    mutate: postCallReverse,
+    isPending,
+    error,
+    reset,
+  } = usePostCallReverse();
+
   const navigate = useNavigate();
 
   const code = getCountryCallingCode(country);
@@ -54,22 +81,46 @@ export default function PhoneForm() {
       setInvalid(true);
       return;
     }
-    postCall(phone.number, {
+    postCallReverse(phone.number, {
       onSuccess({ data }) {
-        navigate(`/${authRouters.otp}`, {
+        navigate(".", {
           state: {
-            phoneNumber: phone.number,
-            formattedPhone: phone.formatInternational(),
-            expiresAt: data.expiresAt,
-            resendAvailableAt: data.resendAvailableAt,
+            reverseCall: {
+              from: phone.formatInternational(),
+              to: data.callPhone,
+              expiresAt: Math.min(
+                Date.parse(data.expiresAt),
+                Date.now() + CALL_WINDOW_MS,
+              ),
+            },
           },
         });
       },
     });
   }
 
+  useEffect(() => {
+    if (!reverseCall || !isVerified) return;
+
+    navigate(".", {
+      replace: true,
+      state: null,
+    });
+
+    void queryClient.invalidateQueries({
+      queryKey: [GetMeContract.QUERY_KEY],
+    });
+  }, [reverseCall, isVerified, navigate]);
+
+  if (reverseCall) {
+    return <CallInstructions call={reverseCall} seconds={seconds} />;
+  }
+
   return (
     <>
+      <h1 className="type-h3 max-w-[18.4375rem]">
+        Enter your phone number for this device
+      </h1>
       <div className="mt-3.5 mb-1.5">
         <CountrySelect
           value={country}
@@ -128,8 +179,8 @@ export default function PhoneForm() {
               : error instanceof AppError && error.status === 429
                 ? "Please wait before requesting another call."
                 : error
-                  ? "Couldn’t place the call. Please try again."
-                  : isPending && "Requesting a call…"}
+                  ? "Couldn’t get a number to call. Please try again."
+                  : isPending && "Getting a number to call…"}
           </p>
           {number && (
             <button

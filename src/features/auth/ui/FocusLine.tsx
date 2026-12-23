@@ -1,7 +1,6 @@
 import { useRef } from "react";
 import { gsap, motion, useGSAP } from "@/lib/gsap";
 
-/** Place inside the relative, grouped wrapper of a single input. */
 export default function FocusLine() {
   const line = useRef<HTMLSpanElement>(null);
 
